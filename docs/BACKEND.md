@@ -19,7 +19,8 @@ supabase/
 |---|---|---|
 | Migrations 1-5 and 7 | applied to the project | done |
 | Migration 6 (`policy_tuning`, performance only) | needs approval when applied | **pending** |
-| Edge functions (3) | deployed | done |
+| Edge functions (5) | deployed | done |
+| `ANTHROPIC_API_KEY` secret for the AI summarizer and study chat (optional `ANTHROPIC_MODEL`, default `claude-haiku-5-5`) | Dashboard > Edge Functions > Secrets | **to do** |
 | Turn off public sign-ups (admins create accounts) | Dashboard > Authentication > Sign In / Providers | **to do** |
 | Enable TOTP MFA (on by default) | Dashboard > Authentication > Multi-Factor | check |
 | Demo data (`supabase/seed.sql`) | SQL editor, once | **optional** |
@@ -96,6 +97,8 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
 | Enrolled courses | `from('enrollments').select('section, course:courses(*, term:terms(name), teacher:profiles!courses_teacher_id_fkey(full_name))')` |
 | Course detail | `from('courses').select('*, course_modules(*), materials(*), announcements(*)').eq('id', id)` |
 | Open a material file | `storage.from('course-materials').createSignedUrl(path, 3600)` |
+| AI summary | `functions.invoke('summarize-material', { body: { material_id, length: 'short' \| 'detailed', regenerate } })` |
+| AI study chat | `functions.invoke('study-chat', { body: { messages: [{ role, content }], course_id?, material_id? } })` (stateless; the browser sends the recent history) |
 | Assignments | `from('assignments').select('*, submissions(status, submitted_at, grades(score, feedback, released_at))')` |
 | Submit | upload to `submissions/{assignment_id}/{user_id}/{file}`, then `from('submissions').upsert({ assignment_id, student_id, body, file_paths }, { onConflict: 'assignment_id,student_id' })` (editable until graded) |
 | Grades (released only) | `from('course_results').select('*')` |
@@ -130,7 +133,7 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
 | Course catalog, departments, terms | `from('courses' / 'departments' / 'terms')` |
 | Hostel moderation | `from('hostel_reports').select('*').eq('status','pending')`, then `rpc('resolve_hostel_report', { p_report, p_action: 'dismiss' \| 'remove_listing', p_note })` |
 | Security & access logs | `rpc('admin_access_logs', { p_limit, p_before, p_action, p_actor })` (app audit trail plus Auth sign-in events) |
-| System settings | `from('app_settings')` (`require_mfa`, `hostel_finder_enabled`, `maintenance_mode`) |
+| System settings | `from('app_settings')` (`require_mfa`, `ai_summaries_enabled` (switches both the summarizer and the study chat), `hostel_finder_enabled`, `maintenance_mode`) |
 
 ### Hostel roommate finder
 
@@ -184,4 +187,5 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
 * SMS MFA and SMS notifications (needs an SMS provider).
 * Failed-login lockout counting: Supabase rate-limits sign-ins; automatic lockout needs the
   Auth "password verification" hook (paid plans). Admins can lock accounts manually.
+* Text extraction from Word/PowerPoint for AI features (PDF and text work today).
 * Scheduling `dispatch-emails` (pg_cron + pg_net, or an external cron).

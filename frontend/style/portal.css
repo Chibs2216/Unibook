@@ -138,6 +138,24 @@
     margin-bottom: var(--space-2);
 }
 
+.material-summary {
+    margin-top: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.summary-loading {
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+.summary-actions {
+    margin-top: var(--space-3);
+}
+
 .rubric {
     margin: var(--space-4) 0;
 }

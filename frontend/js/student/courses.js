@@ -168,6 +168,7 @@ async function openCourseDetail(courseId, tab, materialId) {
 }
 
 function materialBlockHtml(m) {
+    const canSummarize = !!(m.body_text || (m.storage_path && (m.mime_type === "application/pdf" || (m.mime_type || "").startsWith("text/"))));
     return `
         <div class="material-block" data-material-id="${m.id}">
             <div class="material">
@@ -180,9 +181,12 @@ function materialBlockHtml(m) {
                 </span>
                 <span class="form-actions" style="margin-top:0;">
                     <button class="btn btn-ghost" data-action="openMaterial" data-material-id="${m.id}">${icon("eye", "icon-sm")} Open</button>
+                    ${canSummarize ? `<button class="btn btn-ghost" data-action="summarizeMaterial" data-length="short">${icon("ai", "icon-sm")} Summarize with AI</button>` : ""}
+                    ${canSummarize ? `<button class="btn btn-ghost" data-action="askAboutMaterial" data-material-id="${m.id}">${icon("message", "icon-sm")} Ask AI</button>` : ""}
                 </span>
             </div>
             <div class="material-viewer hidden"></div>
+            <div class="material-summary hidden" aria-live="polite"></div>
         </div>`;
 }
 
@@ -225,5 +229,40 @@ async function openMaterial(el) {
         viewer.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(material.title)}" style="max-width:100%; border-radius: var(--radius-md);">`;
     } else {
         viewer.innerHTML = `<p>This file type opens in another app. <a class="btn btn-ghost btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">${icon("download", "icon-sm")} Download</a></p>`;
+    }
+}
+
+async function summarizeMaterial(el, regenerate) {
+    const block = el.closest(".material-block");
+    const summaryEl = block.querySelector(".material-summary");
+    const length = el.dataset.length || "short";
+    const materialId = block.dataset.materialId;
+
+    summaryEl.classList.remove("hidden");
+    summaryEl.innerHTML = `<p class="summary-loading">${regenerate ? "Writing a new" : "Generating the"} ${length} summary. This can take a few seconds...</p>`;
+
+    try {
+        const result = await callFunction("summarize-material", { material_id: materialId, length, regenerate: !!regenerate });
+        summaryEl.innerHTML = `
+            <strong>AI summary</strong>
+            <span class="tag tag--purple">${length === "detailed" ? "Detailed" : "Short"}</span>
+            ${result.cached ? '<span class="muted small"> · saved summary</span>' : ""}
+            <p class="material-text" style="margin-top: var(--space-2);">${escapeHtml(result.summary)}</p>
+            <p class="field-hint">AI summaries can miss details. Check the material for anything important.</p>
+            <div class="summary-actions form-actions">
+                <button class="btn btn-ghost btn-sm" data-action="summarizeMaterial" data-length="${length === "detailed" ? "short" : "detailed"}">
+                    ${length === "detailed" ? "Shorter summary" : "More detailed summary"}
+                </button>
+                <button class="btn btn-ghost btn-sm" data-action="regenerateSummary" data-length="${length}">${icon("refresh", "icon-sm")} Regenerate</button>
+                <button class="btn btn-ghost btn-sm" data-action="hideSummary">Hide</button>
+            </div>`;
+    } catch (err) {
+        const unavailable = ["ai_unavailable", "ai_disabled", "ai_busy", "unsupported", "too_large"].includes(err.code);
+        summaryEl.innerHTML = `
+            <div class="${unavailable ? "banner banner--warning" : "banner banner--danger"}" role="alert" style="margin-bottom:0;">
+                ${icon("alert")}
+                <span>${escapeHtml(unavailable ? err.message : "The summary couldn't be created: " + err.message)}</span>
+            </div>
+            ${["ai_disabled", "unsupported", "too_large"].includes(err.code) ? "" : `<div class="summary-actions"><button class="btn btn-ghost btn-sm" data-action="summarizeMaterial" data-length="${length}">${icon("refresh", "icon-sm")} Try again</button></div>`}`;
     }
 }

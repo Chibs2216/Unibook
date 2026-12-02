@@ -19,6 +19,7 @@ registerPages({
     courses: loadCourses,
     assignments: loadAssignmentsPage,
     grades: loadGrades,
+    "study-helper": loadStudyHelper,
     roommate: loadRoommatePage
 });
 
@@ -34,6 +35,12 @@ registerActions({
     backToAssignments: () => showPage("assignments"),
     submitAssignment: (form) => submitAssignment(form),
     openMaterial: (el) => openMaterial(el),
+    summarizeMaterial: (el) => summarizeMaterial(el, false),
+    regenerateSummary: (el) => summarizeMaterial(el, true),
+    hideSummary: (el) => el.closest(".material-summary").classList.add("hidden"),
+    askAboutMaterial: (el) => showPage("study-helper", { courseId: openCourse && openCourse.id, materialId: el.dataset.materialId }),
+    sendStudyMessage: (form) => sendStudyMessage(form),
+    clearStudyChat: () => { studyHistory = []; renderStudyChat(false); },
 
     downloadSubmissionFile: async (el) => {
         const { data, error } = await sb.storage.from("submissions").createSignedUrl(el.dataset.path, 600);

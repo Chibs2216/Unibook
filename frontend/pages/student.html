@@ -54,6 +54,9 @@
             <button class="nav-item" data-page="grades" data-title="Grades">
                 <svg class="icon" aria-hidden="true"><use href="#icon-progress"></use></svg><span>Grades</span>
             </button>
+            <button class="nav-item" data-page="study-helper" data-title="AI Study Helper">
+                <svg class="icon" aria-hidden="true"><use href="#icon-ai"></use></svg><span>AI Study Helper</span>
+            </button>
             <button class="nav-item" data-page="roommate" data-title="Roommate Finder">
                 <svg class="icon" aria-hidden="true"><use href="#icon-roommate"></use></svg><span>Roommate Finder</span>
             </button>
@@ -136,6 +139,32 @@
 
         <section class="page hidden" data-page="grades"><div id="gradesRoot"></div></section>
 
+        <section class="page hidden" data-page="study-helper">
+            <div class="panel">
+                <div class="section-head">
+                    <h3 class="panel-title"><svg class="icon" aria-hidden="true"><use href="#icon-ai"></use></svg> AI Study Helper</h3>
+                    <button class="btn btn-ghost btn-sm" data-action="clearStudyChat">Clear chat</button>
+                </div>
+                <div class="study-context">
+                    <div class="field-group">
+                        <label for="studyCourse">Course (optional)</label>
+                        <select class="field" id="studyCourse"><option value="">Any topic</option></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="studyMaterial">Material (optional)</label>
+                        <select class="field" id="studyMaterial" disabled><option value="">No material selected</option></select>
+                    </div>
+                </div>
+                <div class="chat study-chat" id="studyChatLog" aria-live="polite"></div>
+                <form class="chat-form" data-submit="sendStudyMessage">
+                    <label class="visually-hidden" for="studyInput">Your question</label>
+                    <input class="field" id="studyInput" maxlength="2000" autocomplete="off" placeholder="Ask a question about your studies..." required>
+                    <button class="btn btn-primary" type="submit">Ask</button>
+                </form>
+                <p class="field-hint">The helper is an AI and can make mistakes. Check important details against your course material.</p>
+            </div>
+        </section>
+
         <section class="page hidden" data-page="roommate">
             <div class="panel tabs-wrapper">
                 <h3 class="panel-title">
@@ -216,6 +245,7 @@
 <script src="../js/student/assignments.js"></script>
 <script src="../js/student/grades.js"></script>
 <script src="../js/student/hostel.js"></script>
+<script src="../js/student/studyhelper.js"></script>
 <script src="../js/student/portal.js"></script>
 
 </body>

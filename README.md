@@ -1,6 +1,6 @@
 # Academic Management
 
-An academic management system to streamline academic workflows, enhance student performance tracking, and automate administrative tasks.
+An academic management system with a built-in AI study helper (material summaries and a study chat) to streamline academic workflows, enhance student performance tracking, and automate administrative tasks.
 
 ## 🚀 Tech Stack
 
@@ -54,6 +54,7 @@ Ai-based-Academic-management/
 
 - [ ] Student dashboard
 - [ ] Performance analytics
+- [x] AI study helper (material summaries and study chat)
 - [ ] Attendance tracking
 - [ ] Course management
 - [ ] Grade prediction & insights
