@@ -1,0 +1,73 @@
+# UniBook Project Handover
+
+Reviewed 2 December 2026
+
+UniBook is an academic portal for the Institute of Science & Technology (IST). It has a public landing page and separate student, teacher, and administrator portals. The frontend uses plain HTML, CSS, and JavaScript. Supabase provides Postgres, Auth, Storage, Realtime, and three TypeScript Edge Functions.
+
+## Run the frontend locally
+
+From the project root, start a static server with Python 3. On Windows, use `py` in place of `python` if that is how Python is installed.
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+| Local URL | Entry point |
+| --- | --- |
+| `http://127.0.0.1:8080/` | IST landing page |
+| `http://127.0.0.1:8080/frontend/` | Redirect to sign-in |
+| `http://127.0.0.1:8080/frontend/pages/index.html` | Sign-in, account recovery, MFA, and onboarding |
+| `/frontend/pages/student.html`, `/frontend/pages/teacher.html`, `/frontend/pages/admin.html` | Role-specific portals on the same local origin |
+
+The frontend runs directly from the source files with no build step. The portal pages load `@supabase/supabase-js` 2.119.0 from jsDelivr. [Frontend config](frontend/js/config.js) points at the hosted Supabase project `ubrkrppiscxtoivytujy` by default, so signing in through localhost still uses that project's Auth and data. For an isolated environment, set `supabaseUrl` and `supabaseKey` to your local or staging project URL and browser-safe key. Keep privileged keys in the Edge Function environment.
+
+## Code map
+
+| Path | Responsibility |
+| --- | --- |
+| [`index.html`](index.html) and [`frontend/index.html`](frontend/index.html) | Public landing page and portal redirect |
+| [`frontend/pages/`](frontend/pages/) | Sign-in and portal page markup, stylesheet references, and script load order |
+| [`frontend/js/auth/auth.js`](frontend/js/auth/auth.js) | Active sign-in, sign-up, MFA challenge and recovery, password reset, and onboarding handlers |
+| [`frontend/js/shared/`](frontend/js/shared/) | Role guard, navigation, reusable UI, notifications, account settings, and charts. `registerPages` and `registerActions` connect markup to page loaders and event handlers. |
+| [`frontend/js/student/`](frontend/js/student/), [`frontend/js/teacher/`](frontend/js/teacher/), [`frontend/js/admin/`](frontend/js/admin/) | Portal-specific data access, rendering, and actions |
+| [`frontend/style/`](frontend/style/) | Theme tokens, shared layouts and components, and page-specific styles. See the [stylesheet guide](frontend/style/README.md) for the cascade. |
+| [`supabase/migrations/`](supabase/migrations/) | Database schema, auth triggers, row-level security (RLS), business rules, RPCs, storage policies, Realtime publication, and grants |
+| [`supabase/functions/`](supabase/functions/) | Privileged account administration, MFA recovery, and queued email delivery |
+| [`supabase/seed.sql`](supabase/seed.sql) | Demo users, courses, and activity with fixed IDs and a shared test password. Load it into a disposable environment. |
+
+## What the portals do today
+
+| Area | Connected to the backend | Remaining frontend work |
+| --- | --- | --- |
+| Student | Dashboard, enrolled courses, materials, assignment submission, released grades, hostel listings and matching, connection requests, and chat | Validate these workflows with staging data and signed-in test accounts. |
+| Teacher | Dashboard, grading queue, individual grade release, and announcements | Course builder edits exist only in the page and disappear on reload. Class analytics has a screen with no data loader. Bulk grade return currently displays an instruction to release grades individually. |
+| Admin | Total user count, user list and filtering, bulk deactivation, MFA reset, and hostel report moderation | The catalog uses sample entries and page-only edits. The remaining dashboard cards, security logs, and system settings need backend integration. Account creation, role changes, and admin-initiated password reset exist in `admin-users` and still need UI actions. |
+| Analytics and AI | SQL calculates GPA, attendance summaries, and roommate compatibility. The schema includes `material_summaries`. | The current source contains no model integration, grade prediction, or material-summary generation workflow. |
+
+## Backend, access, and deployment
+
+- **Auth and permissions.** After password sign-in, `get_my_account` returns role, account status, MFA state, and onboarding status. The browser uses that result to route users. Postgres RLS, grants, and write guards enforce access to data. Grades become visible to students after release. Hostel contact details and chat require an accepted connection. [Auth guard](frontend/js/shared/auth-guard.js) · [RLS policies](supabase/migrations/20261107193526_rls_policies.sql)
+- **Account provisioning.** Create the first real admin using the Dashboard and profile update described in the backend guide. The login form exposes public sign-up and a role selector, while the database takes the initial role from server-managed app metadata and defaults to student. For the documented admin-provisioned rollout, disable public sign-up in Supabase Auth and align the sign-in screen with that decision. Verify TOTP and the `require_mfa` setting independently. The migration defaults `require_mfa` to `false`. [Backend guide](docs/BACKEND.md) · [Auth helpers](supabase/migrations/20261107193347_auth_helpers.sql)
+- **Migrations and environments.** This snapshot contains eight migration files and no Supabase CLI project config. For local backend work, initialize the config with `supabase init`, then start the local stack with `supabase start` using a supported container runtime. Confirm the migration sequence on a clean local or staging database before applying changes to a hosted project. In particular, `20261107195850_revoke_rls_auto_enable.sql` assumes the target already provides `public.rls_auto_enable()`. The backend guide reports three deployed functions and describes `20261108000006_policy_tuning.sql` as pending. Compare actual migration history and deployed functions in the Dashboard before relying on that status. [Supabase local development](https://supabase.com/docs/guides/local-development) · [Backend guide](docs/BACKEND.md)
+- **Storage and Realtime.** `course-materials` and `submissions` are private buckets. The UI uses signed URLs for downloads. Storage policies rely on paths beginning with the course ID for materials and the assignment ID and student ID for submissions. Realtime is configured for `notifications`, `hostel_connections`, and `hostel_messages`. [Storage and Realtime migration](supabase/migrations/20261107194009_storage_realtime.sql)
+- **Edge Functions.** `admin-users` handles privileged account operations, `mfa-recovery` generates and redeems backup codes, and `dispatch-emails` processes the `email_outbox` via Resend. The code uses the Supabase-provided `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` across the functions. Email delivery also requires `RESEND_API_KEY`, `EMAIL_FROM`, and a scheduler to invoke `dispatch-emails`. Recover the deployed function settings and scheduler details from the project owner or Dashboard. [Function source](supabase/functions/) · [Supabase deployment guide](https://supabase.com/docs/guides/functions/deploy) · [Supabase function environment variables](https://supabase.com/docs/guides/functions/secrets)
+- **Static hosting and Auth callbacks.** Publish the root `index.html` together with the `frontend/` directory and preserve their relative paths. Set the intended Supabase Auth Site URL and allow the exact login callback path for each environment. The login code uses the current sign-in page URL for password reset and sign-up confirmation. [Login handlers](frontend/js/auth/auth.js) · [Supabase redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls)
+
+## Release checks
+
+1. Confirm who owns the hosting, Supabase, and GitHub accounts, and record the live site URL and backup or restore process. This copy has no Git metadata or hosting/CI configuration. The older [README](README.md) records a GitHub clone URL.
+2. Verify the deployed migration history, public sign-up policy, MFA policy, and first admin account. Confirm redirect URLs and test password recovery and onboarding with staging accounts.
+3. Sign in as each role and check portal routing. Confirm that an inactive account is blocked and that a student cannot access another student's submission or an unenrolled course.
+4. Submit an assignment with an attachment as a student, grade it as the assigned teacher, and confirm that the grade appears for the student only after release. Check that the student receives the notification and authorized users can open course materials and submission attachments.
+5. Verify hostel requests, contact visibility after acceptance, live chat and notifications, and moderator resolution. If email delivery is enabled, check that a staging message moves through `email_outbox` and reaches the intended inbox.
+
+For empty portal lists or failed writes, start with the browser Network panel, account role and MFA state, applicable RLS policies, and the project configured in `config.js`. For an upload failure, check the bucket, path, file type, and size. For an email failure, check the scheduler, function logs, and `email_outbox.last_error`.
+
+## Verification and references
+
+For this handover, all six HTML entry points and their local HTML references returned HTTP 200. `node --check` passed on all 26 JavaScript files, and `deno check` passed on all three Edge Functions. This snapshot has no automated test suite. Signed-in flows and hosted deployment state still require verification in an authorized environment.
+
+- [Backend API and operations notes](docs/BACKEND.md)
+- [Frontend product requirements](UniBook_Frontend_PRD.md)
+- [Historical frontend walkthrough](code_explanation.md), which still describes the earlier mock login and data paths
+- [Report tables and figures](report-assets/)

@@ -1,0 +1,16 @@
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table-wrap table {
+    min-width: 520px;
+}
+
+td .badge + .badge {
+    margin-left: 4px;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}

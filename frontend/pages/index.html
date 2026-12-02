@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign in — UniBook</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style/tokens.css">
+    <link rel="stylesheet" href="../style/base.css">
+    <link rel="stylesheet" href="../style/components.css">
+    <link rel="stylesheet" href="../style/pages.css">
+    <link rel="stylesheet" href="../style/portal.css">
+    <link rel="stylesheet" href="../style/app/header-actions.css">
+    <link rel="stylesheet" href="../style/app/banners-states.css">
+    <link rel="stylesheet" href="../style/app/stat-tiles.css">
+    <link rel="stylesheet" href="../style/app/tables-mobile.css">
+    <link rel="stylesheet" href="../style/app/forms.css">
+    <link rel="stylesheet" href="../style/app/modal.css">
+    <link rel="stylesheet" href="../style/app/auth.css">
+    <link rel="stylesheet" href="../style/app/charts.css">
+    <link rel="stylesheet" href="../style/app/progress.css">
+    <link rel="stylesheet" href="../style/app/chat.css">
+    <link rel="stylesheet" href="../style/app/misc.css">
+</head>
+
+<body>
+
+<main class="login-page">
+
+    <div class="login-box">
+
+        <div class="brand-mark">
+            <svg class="icon" aria-hidden="true"><use href="#icon-logo"></use></svg>
+        </div>
+        <h1>UniBook</h1>
+        <p class="subtitle">Student • Teacher • Admin</p>
+
+        <div id="authBanner"></div>
+
+        <section class="auth-step" data-step="loading">
+            <div class="loading-state" role="status">Checking your session...</div>
+        </section>
+
+        <section class="auth-step hidden" data-step="login">
+            <form data-submit="signIn" novalidate>
+                <div class="field-group">
+                    <label for="email">Email</label>
+                    <input class="field" type="email" id="email" autocomplete="username" placeholder="you@university.edu" required>
+                </div>
+                <div class="field-group">
+                    <label for="password">Password</label>
+                    <input class="field" type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="rememberDevice"> Remember this device
+                </label>
+                <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="forgot">Forgot password?</button>
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="signup">New student? Create an account</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="signup">
+            <h2>Create an account</h2>
+            <p class="lead">Choose your role and enter your details.</p>
+            <form data-submit="signUp" novalidate>
+                <div class="field-group">
+                    <label for="signupRole">Are you a student, teacher, or admin?</label>
+                    <select class="field" id="signupRole" required>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="signupName">Full name</label>
+                    <input class="field" id="signupName" autocomplete="name" required>
+                </div>
+                <div class="field-group">
+                    <label for="signupEmail">Email</label>
+                    <input class="field" type="email" id="signupEmail" autocomplete="email" placeholder="you@university.edu" required>
+                </div>
+                <div class="field-group">
+                    <label for="signupPassword">Password</label>
+                    <input class="field" type="password" id="signupPassword" minlength="10" autocomplete="new-password" required>
+                    <p class="field-hint">At least 10 characters.</p>
+                </div>
+                <div class="field-group">
+                    <label for="signupPassword2">Confirm password</label>
+                    <input class="field" type="password" id="signupPassword2" minlength="10" autocomplete="new-password" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Create account</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="login">Already have an account? Sign in</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="challenge">
+            <h2>Two-step verification</h2>
+            <p class="lead">Open your authenticator app and enter the 6-digit code for UniBook.</p>
+            <form data-submit="verifyChallenge" novalidate>
+                <div class="field-group">
+                    <label for="challengeCode">Verification code</label>
+                    <input class="field otp-field" id="challengeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+                </div>
+                <p class="resend-timer" aria-live="off">New code in <span id="totpCountdown">30</span>s</p>
+                <button class="btn btn-primary btn-block" type="submit" style="margin-top: var(--space-3);">Verify</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="recovery">Use a backup code</button>
+                <button class="link-btn" type="button" data-action="signOutHere">Sign in as someone else</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="recovery">
+            <h2>Use a backup code</h2>
+            <p class="lead">Enter one of the backup codes you saved when you set up two-step verification. This turns verification off so you can set up your new phone.</p>
+            <form data-submit="redeemCode" novalidate>
+                <div class="field-group">
+                    <label for="backupCode">Backup code</label>
+                    <input class="field otp-field" id="backupCode" autocomplete="off" placeholder="ABCD-EFGH" maxlength="9" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Use code</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="challenge">Back to code entry</button>
+            </div>
+            <p class="field-hint" style="margin-top: var(--space-4);">No backup codes? Ask an administrator to reset your two-step verification.</p>
+        </section>
+
+        <section class="auth-step hidden" data-step="enroll">
+            <h2>Set up two-step verification</h2>
+            <p class="lead">Your university requires a code from your phone each time you sign in. This takes about a minute.</p>
+            <div id="enrollRoot"></div>
+        </section>
+
+        <section class="auth-step hidden" data-step="forgot">
+            <h2>Reset your password</h2>
+            <p class="lead">Enter your university email and we'll send you a link to choose a new password.</p>
+            <form data-submit="sendReset" novalidate>
+                <div class="field-group">
+                    <label for="forgotEmail">Email</label>
+                    <input class="field" type="email" id="forgotEmail" autocomplete="username" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="login">Back to sign in</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="reset">
+            <h2>Choose a new password</h2>
+            <form data-submit="saveNewPassword" novalidate>
+                <div class="field-group">
+                    <label for="resetPassword">New password</label>
+                    <input class="field" type="password" id="resetPassword" minlength="10" autocomplete="new-password" required>
+                    <p class="field-hint">At least 10 characters.</p>
+                </div>
+                <div class="field-group">
+                    <label for="resetPassword2">Confirm new password</label>
+                    <input class="field" type="password" id="resetPassword2" minlength="10" autocomplete="new-password" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Save password</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="auth-step hidden" data-step="onboarding">
+            <h2>Welcome to UniBook</h2>
+            <p class="lead">Check your details before you start.</p>
+            <form data-submit="finishOnboarding" novalidate>
+                <div class="field-group">
+                    <label for="onboardName">Full name</label>
+                    <input class="field" id="onboardName" autocomplete="name" required>
+                </div>
+                <div class="field-group">
+                    <label for="onboardPhone">Phone (optional)</label>
+                    <input class="field" id="onboardPhone" type="tel" autocomplete="tel" placeholder="+8801...">
+                </div>
+                <div class="field-group">
+                    <label for="onboardLocale">Language</label>
+                    <select class="field" id="onboardLocale">
+                        <option value="en">English</option>
+                        <option value="bn">বাংলা (Bangla)</option>
+                    </select>
+                </div>
+                <label class="checkbox-row" id="onboardMfaRow">
+                    <input type="checkbox" id="onboardMfa" checked> Set up two-step verification now (recommended)
+                </label>
+                <button class="btn btn-primary btn-block" type="submit">Continue</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="auth-step hidden" data-step="locked">
+            <div class="banner banner--danger" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+                <span id="lockedText">Your account is locked.</span>
+            </div>
+            <p class="lead">Contact the university IT office or your department administrator to restore access. Have your student or staff ID ready.</p>
+            <button class="btn btn-ghost btn-block" type="button" data-action="signOutHere">Back to sign in</button>
+        </section>
+
+    </div>
+
+</main>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/shared.js"></script>
+<script src="../js/shared/core.js"></script>
+<script src="../js/shared/navigation.js"></script>
+<script src="../js/shared/auth-guard.js"></script>
+<script src="../js/shared/notifications.js"></script>
+<script src="../js/shared/account-settings.js"></script>
+<script src="../js/shared/charts.js"></script>
+<script src="../js/auth/auth.js"></script>
+
+</body>
+</html>
