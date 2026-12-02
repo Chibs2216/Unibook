@@ -5,6 +5,10 @@ const REASON_MESSAGES = {
     no_profile: "Your account is not set up yet. Contact an administrator."
 };
 
+// Demo and test accounts skip forced MFA setup so anyone can try the app.
+// The server only requires MFA when the account has an authenticator or require_mfa is on.
+const MFA_EXEMPT_EMAIL = /@(unibook\.test|test\.com)$/i;
+
 let challengeFactorId = null;
 let countdownTimer = null;
 let recoveryMode = false;
@@ -81,7 +85,9 @@ async function routeSignedIn() {
         return showStep("challenge");
     }
 
-    const mfaRequired = account.mfa.required || account.role === "teacher" || account.role === "admin";
+    const isDemoAccount = MFA_EXEMPT_EMAIL.test(account.email || "");
+    const mfaRequired = account.mfa.required
+        || (!isDemoAccount && (account.role === "teacher" || account.role === "admin"));
     if (!account.mfa.enrolled && mfaRequired) {
         showStep("enroll");
         return renderMfaEnrollment(document.getElementById("enrollRoot"), (codes) => {
@@ -95,7 +101,7 @@ async function routeSignedIn() {
     if (!account.onboarded) {
         document.getElementById("onboardName").value = account.full_name || "";
         document.getElementById("onboardLocale").value = account.locale || "en";
-        document.getElementById("onboardMfaRow").classList.toggle("hidden", account.mfa.enrolled);
+        document.getElementById("onboardMfaRow").classList.toggle("hidden", account.mfa.enrolled || isDemoAccount);
         return showStep("onboarding");
     }
 
